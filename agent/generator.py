@@ -1,7 +1,10 @@
+from ast import parse
 from agent.llm import send_request
 
+max_retries = 2
 
-def generate_tests(task_description, source_code):
+
+def build_prompt(task_description, source_code, syntax_error):
     prompt = f"""
 Ты — опытный Python-разработчик и специалист по тестированию.
 Твоя задача — написать автоматические тесты для предоставленного Python-кода.
@@ -23,16 +26,44 @@ def generate_tests(task_description, source_code):
 8. Верни только исполняемый Python-код тестов, без пояснений и Markdown-блоков.
 """
 
-    response = send_request(prompt).strip()
+    if syntax_error:
+        prompt += f"""
+Предыдущая попытка содержала синтаксическую ошибку:
+{syntax_error}
 
-    if response.startswith("```"):
-        lines = response.splitlines()
+Исправь синтаксис и верни только валидный Python-код тестов.
+"""
 
-        lines = lines[1:]
+    return prompt
 
-        if lines and lines[-1].strip() == "```":
-            lines = lines[:-1]
 
-        response = "\n".join(lines).strip()
+def generate_tests(task_description, source_code):
+    syntax_error = None
 
-    return response
+    for _ in range(max_retries + 1):
+        prompt = build_prompt(task_description, source_code, syntax_error)
+
+        response = send_request(prompt).strip()
+
+        if response.startswith("```"):
+            lines = response.splitlines()
+            lines = lines[1:]
+
+            if lines and lines[-1].strip() == "```":
+                lines = lines[:-1]
+
+            response = "\n".join(lines).strip()
+
+        if not response:
+            syntax_error = "Сгенерирован пустой код тестов!"
+            continue
+
+        try:
+            parse(response)
+            return response
+        except SyntaxError as error:
+            syntax_error = f"{error.msg} (строка {error.lineno})"
+
+    raise RuntimeError(
+        f"Не удалось сгенерировать синтаксически корректные тесты после {max_retries + 1} попыток: {syntax_error}"
+    )
