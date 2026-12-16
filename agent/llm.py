@@ -14,7 +14,7 @@ load_dotenv()
 YANDEX_FOLDER_ID = getenv("YC_FOLDER_ID")
 YANDEX_API_KEY = getenv("YC_API_KEY")
 
-MODEL = f"gpt://{YANDEX_FOLDER_ID}/yandexgpt-lite/latest"
+MODEL = f"gpt://{YANDEX_FOLDER_ID}/deepseek-v4.1-flash/latest"
 
 client = None
 
@@ -30,7 +30,7 @@ def create_client():
         api_key=YANDEX_API_KEY,
         project=YANDEX_FOLDER_ID,
         base_url="https://ai.api.cloud.yandex.net/v1",
-        timeout=30.0,
+        timeout=60.0,
         max_retries=1
     )
 

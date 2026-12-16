@@ -1,34 +1,30 @@
+from pathlib import Path
+
 from agent.llm import send_request
+
+PROMPT_FILE = (
+        Path(__file__).resolve().parent.parent
+        / "prompts"
+        / "analyzer.txt"
+)
+
+
+def load_prompt():
+    try:
+        return PROMPT_FILE.read_text(encoding="utf-8")
+    except OSError as error:
+        raise RuntimeError(
+            f"Не удалось прочитать файл с промптом {PROMPT_FILE}: {error}"
+        ) from error
 
 
 def analyze_results(task_description, source_code, tests, test_results):
-    prompt = f"""
-Ты — опытный Python-разработчик и специалист по тестированию.
+    prompt = load_prompt()
 
-Твоя задача — проанализировать результаты автоматического тестирования Python-кода.
-
-Описание задачи:
-{task_description}
-
-Исходный код:
-{source_code}
-
-Сгенерированные тесты:
-{tests}
-
-Результаты выполнения тестов:
-{test_results}
-
-На основе предоставленной информации:
-1. Определи общий результат тестирования.
-2. Объясни обнаруженные ошибки, если они есть.
-3. Укажи возможные причины ошибок.
-4. Предложи рекомендации по исправлению исходного кода.
-
-Не придумывай ошибки, которых нет в результатах тестирования.
-Если все тесты пройдены, сообщи об этом и укажи, что именно было проверено.
-Верни понятный и структурированный текстовый отчёт.
-"""
+    prompt = prompt.replace("$task_description", task_description)
+    prompt = prompt.replace("$source_code", source_code)
+    prompt = prompt.replace("$tests", tests)
+    prompt = prompt.replace("$test_results", test_results)
 
     response = send_request(prompt)
 

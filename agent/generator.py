@@ -1,8 +1,24 @@
 from ast import parse
+from pathlib import Path
 
 from agent.llm import send_request
 
 MAX_RETRIES = 2
+
+PROMPT_FILE = (
+        Path(__file__).resolve().parent.parent
+        / "prompts"
+        / "generator.txt"
+)
+
+
+def load_prompt():
+    try:
+        return PROMPT_FILE.read_text(encoding="utf-8")
+    except OSError as error:
+        raise RuntimeError(
+            f"Не удалось прочитать файл с промптом {PROMPT_FILE}: {error}"
+        ) from error
 
 
 def clean_response(response):
@@ -21,33 +37,26 @@ def clean_response(response):
 
 
 def build_prompt(task_description, source_code, syntax_error):
-    prompt = f"""
-Ты — опытный Python-разработчик и специалист по тестированию.
-Твоя задача — написать автоматические тесты для предоставленного Python-кода.
+    prompt = load_prompt()
 
-Описание задачи:
-{task_description}
-
-Исходный код:
-{source_code}
-
-Требования:
-1. Используй библиотеку pytest.
-2. Проверяй корректные входные данные.
-3. Проверяй граничные случаи.
-4. Проверяй обработку некорректных входных данных.
-5. Не копируй и не реализуй проверяемые функции.
-6. Считай, что исходный код находится в файле source.py.
-7. Импортируй необходимые функции из source.py.
-8. Верни только исполняемый Python-код тестов, без пояснений и Markdown-блоков.
-"""
+    prompt = prompt.replace("$task_description", task_description)
+    prompt = prompt.replace("$source_code", source_code)
 
     if syntax_error:
         prompt += f"""
-Предыдущая попытка содержала синтаксическую ошибку:
+
+ОШИБКА ПРЕДЫДУЩЕЙ ПОПЫТКИ
+
+Предыдущий вариант тестов содержал синтаксическую
+ошибку:
+
 {syntax_error}
 
-Исправь синтаксис и верни только валидный Python-код тестов.
+Исправь обнаруженную проблему и заново верни
+полный исполняемый Python-код тестов.
+
+Не ограничивайся отдельным исправленным фрагментом.
+Соблюдай все требования основного задания.
 """
 
     return prompt
