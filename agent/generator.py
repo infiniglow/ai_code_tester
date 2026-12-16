@@ -1,4 +1,5 @@
 from ast import parse
+
 from agent.llm import send_request
 
 MAX_RETRIES = 2
@@ -60,7 +61,8 @@ def generate_tests(task_description, source_code):
 
         prompt = build_prompt(task_description, source_code, syntax_error)
 
-        response = clean_response(send_request(prompt))
+        response = send_request(prompt)
+        response = clean_response(response)
 
         if not response:
             syntax_error = "Сгенерирован пустой код тестов!"
@@ -70,11 +72,11 @@ def generate_tests(task_description, source_code):
         try:
             parse(response)
             return response
-
         except SyntaxError as error:
             syntax_error = f"{error.msg} (строка {error.lineno})"
             print(f"Синтаксическая ошибка: {syntax_error}")
 
     raise RuntimeError(
-        f"Не удалось сгенерировать синтаксически корректные тесты после {MAX_RETRIES + 1} попыток: {syntax_error}"
+        "Не удалось сгенерировать синтаксически корректные тесты "
+        f"после {MAX_RETRIES + 1} попыток: {syntax_error}"
     )

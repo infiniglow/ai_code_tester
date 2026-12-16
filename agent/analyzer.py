@@ -31,4 +31,8 @@ def analyze_results(task_description, source_code, tests, test_results):
 """
 
     response = send_request(prompt)
+
+    if not response or not response.strip():
+        raise RuntimeError("LLM вернула пустой аналитический отчёт!")
+
     return response

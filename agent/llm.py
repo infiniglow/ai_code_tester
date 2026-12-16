@@ -1,7 +1,13 @@
 from os import getenv
+
 from dotenv import load_dotenv
-from openai import (OpenAI, APIError, APITimeoutError,
-                    APIConnectionError, APIStatusError)
+from openai import (
+    APIConnectionError,
+    APIError,
+    APIStatusError,
+    APITimeoutError,
+    OpenAI
+)
 
 load_dotenv()
 
@@ -25,7 +31,7 @@ def create_client():
         project=YANDEX_FOLDER_ID,
         base_url="https://ai.api.cloud.yandex.net/v1",
         timeout=30.0,
-        max_retries=1,
+        max_retries=1
     )
 
 
@@ -40,22 +46,18 @@ def send_request(prompt):
             model=MODEL,
             input=prompt
         )
-
     except APITimeoutError as error:
         raise RuntimeError(
             "Превышено время ожидания ответа от Yandex AI API!"
         ) from error
-
     except APIConnectionError as error:
         raise RuntimeError(
             "Ошибка соединения с Yandex AI API!"
         ) from error
-
     except APIStatusError as error:
         raise RuntimeError(
             f"Ошибка Yandex AI API (HTTP {error.status_code})!"
         ) from error
-
     except APIError as error:
         raise RuntimeError(
             "Ошибка при обращении к Yandex AI API!"
