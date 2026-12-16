@@ -13,3 +13,6 @@ __pycache__/
 
 # Сгенерированные тесты
 workspace/test_generated.py
+
+# Сгенерированный отчёт
+workspace/report.txt
