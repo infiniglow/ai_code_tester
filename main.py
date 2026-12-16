@@ -11,6 +11,7 @@ status_messages = {
     "internal_error": "Внутренняя ошибка pytest!",
     "usage_error": "Ошибка использования pytest!",
     "no_tests": "Тесты не найдены!",
+    "execution_error": "Не удалось запустить процесс тестирования!",
 }
 
 
@@ -86,8 +87,10 @@ def main():
         test_results += f"Вывод pytest:\n{result.stdout}\n"
         if result.stderr:
             test_results += f"Стандартный поток ошибок:\n{result.stderr}"
-    else:
+    elif status == "timeout":
         test_results += "Выполнение тестов прервано по тайм-ауту."
+    else:
+        test_results += "Не удалось запустить процесс тестирования."
 
     # Анализ результатов
     print("\nАнализ результатов тестирования...")

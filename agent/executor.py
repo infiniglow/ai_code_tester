@@ -1,7 +1,8 @@
+from pathlib import Path
 from subprocess import run, TimeoutExpired
 from sys import executable
 
-exit_codes = {
+EXIT_CODES = {
     0: "passed",
     1: "failed",
     2: "interrupted",
@@ -12,16 +13,26 @@ exit_codes = {
 
 
 def run_tests(test_file):
+    test_file = Path(test_file).resolve()
+    workspace = test_file.parent
+
     try:
         result = run(
-            [executable, "-m", "pytest", test_file, "-v"],
+            [executable, "-m", "pytest", str(test_file), "-v"],
             capture_output=True,
             text=True,
-            timeout=30
+            timeout=30,
+            cwd=workspace
         )
 
-        status = exit_codes.get(result.returncode, f"unknown_code_{result.returncode}")
+        status = EXIT_CODES.get(result.returncode, f"unknown_code_{result.returncode}")
+
         return status, result
 
     except TimeoutExpired:
+        print("Время выполнения тестов превысило 30 секунд!")
         return "timeout", None
+
+    except OSError as error:
+        print("Не удалось запустить pytest:", error)
+        return "execution_error", None
