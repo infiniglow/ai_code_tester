@@ -3,34 +3,52 @@ from agent.generator import generate_tests
 from agent.executor import run_tests
 from agent.analyzer import analyze_results
 
-task_description = """
-Написать функцию divide(a, b), которая делит число a на число b.
-Если b равен нулю, функция должна выбрасывать исключение ZeroDivisionError.
-"""
-
 status_messages = {
     "passed": "Все тесты успешно пройдены!",
-    "failed": "Обнаружены ошибки в тестах!",
+    "failed": "Один или несколько тестов не пройдены!",
     "timeout": "Время выполнения тестов истекло!",
     "interrupted": "Выполнение тестов было прервано!",
     "internal_error": "Внутренняя ошибка pytest!",
-    "usage_error": "Ошибка использования или сбора тестов в pytest!",
+    "usage_error": "Ошибка использования pytest!",
     "no_tests": "Тесты не найдены!",
 }
 
 
 def main():
-    workspace = Path("workspace")
+    workspace = Path(__file__).resolve().parent / "workspace"
+
+    task_file = workspace / "task.txt"
     source_file = workspace / "source.py"
+
+    # Чтение файла с описанием задачи
+    try:
+        task_description = task_file.read_text(encoding="utf-8").strip()
+    except OSError as error:
+        print(f"Не удалось прочитать файл с описанием задачи {task_file}: {error}")
+        return
 
     # Чтение файла с исходным кодом
     try:
-        source_code = source_file.read_text(encoding="utf-8")
+        source_code = source_file.read_text(encoding="utf-8").strip()
     except OSError as error:
-        print(f"Не удалось прочитать исходный файл {source_file}: {error}")
+        print(f"Не удалось прочитать файл с исходным кодом {source_file}: {error}")
         return
 
+    # Проверка файла с описанием задачи
+    if not task_description:
+        print("Описание задачи отсутствует!")
+        return
+
+    # Проверка файла с исходным кодом
+    if not source_code:
+        print("Исходный код отсутствует!")
+        return
+
+    print("Входные данные успешно загружены!")
+
     # Генерация тестов
+    print("\nГенерация тестов...")
+
     try:
         tests = generate_tests(task_description, source_code)
     except RuntimeError as error:
@@ -48,6 +66,8 @@ def main():
     print("Тесты успешно сохранены!")
 
     # Запуск тестов
+    print("\nВыполнение тестов...")
+
     status, result = run_tests(test_file)
 
     # Вывод результатов запуска тестов (временная мера)
@@ -57,9 +77,7 @@ def main():
         print("Код завершения:", result.returncode)
         print("Стандартный вывод:\n", result.stdout)
         if result.stderr:
-            print("Ошибки:", result.stderr)
-        else:
-            print("Ошибок нет!")
+            print("Стандартный поток ошибок:\n", result.stderr)
 
     # Формирование строки с результатами запуска тестов для LLM
     test_results = f"Статус выполнения: {status}\n"
@@ -67,11 +85,13 @@ def main():
         test_results += f"Код завершения: {result.returncode}\n"
         test_results += f"Вывод pytest:\n{result.stdout}\n"
         if result.stderr:
-            test_results += f"Ошибки:\n{result.stderr}"
+            test_results += f"Стандартный поток ошибок:\n{result.stderr}"
     else:
         test_results += "Выполнение тестов прервано по тайм-ауту."
 
     # Анализ результатов
+    print("\nАнализ результатов тестирования...")
+
     try:
         report = analyze_results(task_description, source_code,
                                  tests, test_results)
@@ -80,6 +100,16 @@ def main():
         return
 
     print(f"\nОтчёт анализа:\n{report}")
+
+    # Сохранение отчёта
+    report_file = workspace / "report.txt"
+
+    try:
+        report_file.write_text(report, encoding="utf-8")
+        print("\nОтчёт сохранён в файл", report_file)
+
+    except OSError as error:
+        print("Не удалось сохранить отчёт:", error)
 
 
 if __name__ == "__main__":
