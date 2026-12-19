@@ -65,9 +65,7 @@ def build_prompt(task_description, source_code, syntax_error):
 def generate_tests(task_description, source_code):
     syntax_error = None
 
-    for attempt in range(MAX_RETRIES + 1):
-        print(f"Попытка генерации {attempt + 1}/{MAX_RETRIES + 1}...")
-
+    for _ in range(MAX_RETRIES + 1):
         prompt = build_prompt(task_description, source_code, syntax_error)
 
         response = send_request(prompt)
