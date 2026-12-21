@@ -1,18 +1,17 @@
 # Настройки PyCharm
 .idea/
 
-# Виртуальное окружение
+# Виртуальные окружения
 venv/
+.venv/
 
 # Временные файлы Python
 __pycache__/
+.pytest_cache/
 *.pyc
 
-# Файл с API-ключём
+# Конфиденциальные данные
 .env
 
-# Сгенерированные тесты
-workspace/test_generated.py
-
-# Сгенерированный отчёт
-workspace/report.txt
+# Рабочая директория ИИ-агента
+workspace/
