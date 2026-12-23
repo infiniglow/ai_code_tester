@@ -8,6 +8,12 @@ from agent.pipeline import check_dependencies, run_pipeline
 def main():
     st.title("ИИ-агент для тестирования Python-кода")
 
+    st.warning(
+        "Используйте только доверенный исходный код. "
+        "Тестирование выполняется в локальном окружении "
+        "без полной изоляции."
+    )
+
     missing = check_dependencies()
 
     if missing:

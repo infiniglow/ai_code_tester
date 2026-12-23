@@ -30,7 +30,7 @@ def create_client():
         api_key=YANDEX_API_KEY,
         project=YANDEX_FOLDER_ID,
         base_url="https://ai.api.cloud.yandex.net/v1",
-        timeout=60.0,
+        timeout=180.0,
         max_retries=1
     )
 
